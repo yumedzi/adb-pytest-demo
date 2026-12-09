@@ -40,4 +40,4 @@ All other tests use the fake and run the same way with or without a phone.
 
 ## Requirements
 
-Python 3.11 or newer, `pytest` and `pytest-mock`. `adb` is needed only for `--device`.
+Python 3.11 or newer and `pytest`; mocks come from `unittest.mock` in the standard library. `adb` is needed only for `--device`.
