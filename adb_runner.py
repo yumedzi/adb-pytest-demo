@@ -12,8 +12,8 @@ class AdbTimeout(AdbError):
 
 @dataclass
 class AdbResult:
-    stdout: str = ''
-    stderr: str = ''
+    stdout: str = ""
+    stderr: str = ""
     returncode: int = 0
 
 
@@ -22,8 +22,13 @@ class SubprocessAdb:
 
     def run(self, args, timeout=10):
         try:
-            done = subprocess.run(['adb'] + args, capture_output=True,
-                                  text=True, timeout=timeout)
+            done = subprocess.run(
+                ["adb"] + args,
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=timeout,
+            )
         except subprocess.TimeoutExpired:
-            raise AdbTimeout(f'no answer in {timeout}s')
+            raise AdbTimeout(f"no answer in {timeout}s")
         return AdbResult(done.stdout, done.stderr, done.returncode)
