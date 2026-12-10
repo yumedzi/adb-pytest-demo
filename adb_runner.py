@@ -22,8 +22,8 @@ class SubprocessAdb:
 
     def run(self, args, timeout=10):
         try:
-            done = subprocess.run(['adb', *args], capture_output=True,
+            done = subprocess.run(['adb'] + args, capture_output=True,
                                   text=True, timeout=timeout)
-        except subprocess.TimeoutExpired as exc:
-            raise AdbTimeout(f'adb {" ".join(args)}: no answer in {timeout}s') from exc
+        except subprocess.TimeoutExpired:
+            raise AdbTimeout(f'no answer in {timeout}s')
         return AdbResult(done.stdout, done.stderr, done.returncode)

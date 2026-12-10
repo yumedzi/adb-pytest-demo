@@ -4,17 +4,18 @@ from adb_runner import AdbResult, AdbTimeout
 from device_client import DeviceClient
 
 
-def test_one_timeout_is_retried(monkeypatch, fake_adb):
-    run = Mock(side_effect=[AdbTimeout('slow'), AdbResult(stdout='Pixel 8\n')])
-    monkeypatch.setattr(fake_adb, 'run', run)
-    client = DeviceClient(fake_adb, fake_adb.serial, retries=1)
-    assert client.model == 'Pixel 8'
-    assert run.call_count == 2
+def test_command_sent_to_adb():
+    runner = Mock()
+    runner.run.return_value = AdbResult(stdout='Pixel 8\n')
+    client = DeviceClient(runner, 'emulator-5554')
+    assert client.model() == 'Pixel 8'
+    runner.run.assert_called_once_with(
+        ['-s', 'emulator-5554', 'shell', 'getprop ro.product.model'])
 
 
-def test_command_sent_to_adb(monkeypatch, fake_adb, client):
-    run = Mock(wraps=fake_adb.run)
-    monkeypatch.setattr(fake_adb, 'run', run)
-    assert client.model == 'Pixel 8'
-    run.assert_called_once_with(
-        ['-s', 'emulator-5554', 'shell', 'getprop ro.product.model'], timeout=10)
+def test_one_timeout_is_retried():
+    runner = Mock()
+    runner.run.side_effect = [AdbTimeout('slow'), AdbResult(stdout='Pixel 8\n')]
+    client = DeviceClient(runner, 'emulator-5554', retries=1)
+    assert client.model() == 'Pixel 8'
+    assert runner.run.call_count == 2

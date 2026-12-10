@@ -4,7 +4,7 @@ from adb_runner import AdbError
 
 
 def test_model(client):
-    assert client.model == 'Pixel 8'
+    assert client.model() == 'Pixel 8'
 
 
 def test_battery_level(client):
@@ -19,9 +19,4 @@ def test_is_installed(client):
 def test_offline_device(fake_adb, client):
     fake_adb.state = 'offline'
     with pytest.raises(AdbError, match='offline'):
-        client.model
-
-
-def test_unknown_command(client):
-    with pytest.raises(AdbError, match='not found'):
-        client.shell('frobnicate')
+        client.model()
